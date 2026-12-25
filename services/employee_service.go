@@ -4,31 +4,74 @@ import (
 	"errors"
 	"leave-management-system/models"
 	"leave-management-system/storage"
-	"sort"
 	"strings"
+	"time"
 )
 
-type EmployeeService struct{ Store *storage.Memory }
-
-func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
-	if strings.TrimSpace(e.Name) == "" || strings.TrimSpace(e.Email) == "" {
-		return e, errors.New("name and email are required")
-	}
-	s.Store.Mu.Lock()
-	defer s.Store.Mu.Unlock()
-	e.ID = s.Store.NextEmployeeID
-	s.Store.NextEmployeeID++
-	s.Store.Employees[e.ID] = e
-	return e, nil
+type EmployeeService struct {
+	Store *storage.Memory
 }
 
-func (s EmployeeService) List() []models.Employee {
-	s.Store.Mu.RLock()
-	defer s.Store.Mu.RUnlock()
-	result := make([]models.Employee, 0)
-	for _, e := range s.Store.Employees {
-		result = append(result, e)
+func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
+
+	// Validate name and email
+	if strings.TrimSpace(e.Name) == "" {
+		return e, errors.New("name is required")
 	}
-	sort.Slice(result, func(i, j int) bool { return result[i].ID < result[j].ID })
-	return result
+
+	if strings.TrimSpace(e.Email) == "" {
+		return e, errors.New("email is required")
+	}
+
+	// Validate role
+	if strings.TrimSpace(e.Role) == "" {
+		return e, errors.New("role is required")
+	}
+
+	// Validate department
+	if strings.TrimSpace(e.Department) == "" {
+		return e, errors.New("department is required")
+	}
+
+	// Validate location
+	if strings.TrimSpace(e.Location) == "" {
+		return e, errors.New("location is required")
+	}
+
+	// Validate employment type
+	if strings.TrimSpace(e.EmploymentType) == "" {
+		return e, errors.New("employment type is required")
+	}
+
+	// Validate joining date
+	joiningDate, err := time.Parse(
+		"2006-01-02",
+		e.JoiningDate,
+	)
+
+	if err != nil {
+		return e, errors.New(
+			"joining date must be in YYYY-MM-DD format",
+		)
+	}
+
+	if joiningDate.After(time.Now()) {
+		return e, errors.New(
+			"joining date cannot be in the future",
+		)
+	}
+
+	// Acquire write lock
+	s.Store.Mu.Lock()
+	defer s.Store.Mu.Unlock()
+
+	// Generate employee ID
+	e.ID = s.Store.NextEmployeeID
+	s.Store.NextEmployeeID++
+
+	// Store employee in memory
+	s.Store.Employees[e.ID] = e
+
+	// Return created employee
+	return e, nil
 }
