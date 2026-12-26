@@ -13,7 +13,7 @@ type EmployeeService struct {
 	Store *storage.Memory
 }
 
-// Create Employee - POST
+// POST - Create Employee
 func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
 
 	if strings.TrimSpace(e.Name) == "" {
@@ -40,32 +40,22 @@ func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
 		return e, errors.New("employment type is required")
 	}
 
-	joiningDate, err := time.Parse(
-		"2006-01-02",
-		e.JoiningDate,
-	)
+	joiningDate, err := time.Parse("2006-01-02", e.JoiningDate)
 
 	if err != nil {
-		return e, errors.New(
-			"joining date must be in YYYY-MM-DD format",
-		)
+		return e, errors.New("joining date must be in YYYY-MM-DD format")
 	}
 
-	today, _ := time.Parse(
-		"2006-01-02",
-		time.Now().Format("2006-01-02"),
-	)
+	today, _ := time.Parse("2006-01-02", time.Now().Format("2006-01-02"))
 
 	if joiningDate.After(today) {
-		return e, errors.New(
-			"joining date cannot be in the future",
-		)
+		return e, errors.New("joining date cannot be in the future")
 	}
 
 	s.Store.Mu.Lock()
 	defer s.Store.Mu.Unlock()
 
-	// Check for duplicate email
+	// Check duplicate email
 	for _, employee := range s.Store.Employees {
 		if strings.EqualFold(
 			strings.TrimSpace(employee.Email),
@@ -85,7 +75,7 @@ func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
 	return e, nil
 }
 
-// List Employees - GET
+// GET - List Employees
 func (s EmployeeService) List() []models.Employee {
 
 	s.Store.Mu.RLock()
