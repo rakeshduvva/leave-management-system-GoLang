@@ -2,11 +2,12 @@ package services
 
 import (
 	"errors"
-	"leave-management-system/models"
-	"leave-management-system/storage"
 	"sort"
 	"strings"
 	"time"
+
+	"leave-management-system/models"
+	"leave-management-system/storage"
 )
 
 type EmployeeService struct {

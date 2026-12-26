@@ -1,8 +1,9 @@
 package storage
 
 import (
-	"leave-management-system/models"
 	"sync"
+
+	"leave-management-system/models"
 )
 
 type Memory struct {
