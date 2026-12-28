@@ -38,6 +38,30 @@ definitions:
       total_days:
         type: integer
     type: object
+  models.UpdateEmployeeRequest:
+    properties:
+      department:
+        type: string
+      email:
+        type: string
+      employment_type:
+        type: string
+      location:
+        type: string
+      name:
+        type: string
+      role:
+        type: string
+    type: object
+  models.UpdateStatusRequest:
+    properties:
+      status:
+        enum:
+        - Approved
+        - Rejected
+        example: Approved
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact: {}
@@ -84,7 +108,98 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       summary: Create a new employee
+      tags:
+      - Employees
+  /employees/{id}:
+    delete:
+      description: Delete an employee without existing leave requests
+      parameters:
+      - description: Employee ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Employee deleted successfully
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete an employee
+      tags:
+      - Employees
+    patch:
+      consumes:
+      - application/json
+      description: Update only the provided employee fields
+      parameters:
+      - description: Employee ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated employee details
+        in: body
+        name: employee
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateEmployeeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Employee'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update employee details
       tags:
       - Employees
   /leaves:
@@ -130,6 +245,46 @@ paths:
       tags:
       - Leaves
   /leaves/{id}:
+    delete:
+      description: Delete a pending leave request
+      parameters:
+      - description: Leave ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Leave deleted successfully
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete a leave request
+      tags:
+      - Leaves
     get:
       description: Retrieve leave details using leave ID
       parameters:
@@ -164,6 +319,51 @@ paths:
               type: string
             type: object
       summary: Get a specific leave request
+      tags:
+      - Leaves
+  /leaves/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Update the status of a pending leave request
+      parameters:
+      - description: Leave ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: New leave status
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Leave'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Approve or reject a leave request
       tags:
       - Leaves
 schemes:

@@ -1,11 +1,11 @@
-
 package routes
 
 import (
+	"net/http"
+
 	"leave-management-system/handlers"
 	"leave-management-system/services"
 	"leave-management-system/storage"
-	"net/http"
 
 	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
@@ -36,6 +36,14 @@ func RegisterRoutes(store *storage.Memory) *http.ServeMux {
 	mux.HandleFunc("GET /employees", e.List)
 	mux.HandleFunc("GET /leaves", l.List)
 	mux.HandleFunc("GET /leaves/{id}", l.Get)
+
+	// PATCH Requests
+	mux.HandleFunc("PATCH /employees/{id}", e.Update)
+	mux.HandleFunc("PATCH /leaves/{id}/status", l.UpdateStatus)
+
+	// DELETE Requests
+	mux.HandleFunc("DELETE /employees/{id}", e.Delete)
+	mux.HandleFunc("DELETE /leaves/{id}", l.Delete)
 
 	// Swagger UI
 	mux.HandleFunc(

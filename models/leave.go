@@ -10,3 +10,8 @@ type Leave struct {
 	TotalDays  int    `json:"total_days"`
 	Status     string `json:"status"`
 }
+
+// Request body for PATCH
+type UpdateStatusRequest struct {
+	Status string `json:"status" example:"Approved" enums:"Approved,Rejected"`
+}

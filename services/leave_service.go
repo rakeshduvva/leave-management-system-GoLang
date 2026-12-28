@@ -2,14 +2,16 @@ package services
 
 import (
 	"errors"
-	"leave-management-system/models"
-	"leave-management-system/storage"
 	"sort"
 	"strings"
 	"time"
+
+	"leave-management-system/models"
+	"leave-management-system/storage"
 )
 
 var ErrLeaveNotFound = errors.New("leave request not found")
+var ErrLeaveNotPending = errors.New("leave request is not pending")
 
 type LeaveService struct {
 	Store *storage.Memory
@@ -62,7 +64,10 @@ func (s LeaveService) Apply(l models.Leave) (models.Leave, error) {
 	}
 
 	// Check employee joining date
-	joiningDate, err := time.Parse("2006-01-02", employee.JoiningDate)
+	joiningDate, err := time.Parse(
+		"2006-01-02",
+		employee.JoiningDate,
+	)
 
 	if err != nil {
 		return l, errors.New("invalid employee joining date")
@@ -120,4 +125,67 @@ func (s LeaveService) List() []models.Leave {
 	})
 
 	return result
+}
+
+// PATCH - Update Leave Status
+func (s LeaveService) UpdateStatus(
+	id int,
+	status string,
+) (models.Leave, error) {
+
+	// Validate new status
+	switch status {
+	case "Approved", "Rejected":
+	default:
+		return models.Leave{}, errors.New(
+			"status must be Approved or Rejected",
+		)
+	}
+
+	s.Store.Mu.Lock()
+	defer s.Store.Mu.Unlock()
+
+	// Check whether leave exists
+	leave, exists := s.Store.Leaves[id]
+
+	if !exists {
+		return models.Leave{}, ErrLeaveNotFound
+	}
+
+	// Allow updates only for Pending requests
+	if leave.Status != "Pending" {
+		return models.Leave{}, ErrLeaveNotPending
+	}
+
+	// Update status
+	leave.Status = status
+
+	// Save updated leave
+	s.Store.Leaves[id] = leave
+
+	return leave, nil
+}
+
+// DELETE - Delete Leave
+func (s LeaveService) Delete(id int) error {
+
+	s.Store.Mu.Lock()
+	defer s.Store.Mu.Unlock()
+
+	// Check whether leave exists
+	leave, exists := s.Store.Leaves[id]
+
+	if !exists {
+		return ErrLeaveNotFound
+	}
+
+	// Allow deletion only for Pending requests
+	if leave.Status != "Pending" {
+		return ErrLeaveNotPending
+	}
+
+	// Delete leave from map
+	delete(s.Store.Leaves, id)
+
+	return nil
 }
