@@ -74,7 +74,9 @@ func (s LeaveService) Apply(l models.Leave) (models.Leave, error) {
 	}
 
 	if startDate.Before(joiningDate) {
-		return l, errors.New("leave cannot start before employee joining date")
+		return l, errors.New(
+			"leave cannot start before employee joining date",
+		)
 	}
 
 	// Calculate total leave days
@@ -93,7 +95,27 @@ func (s LeaveService) Apply(l models.Leave) (models.Leave, error) {
 	return l, nil
 }
 
-// GET - Specific Leave
+// GET ALL - Retrieve All Leave Requests
+func (s LeaveService) GetAll() []models.Leave {
+
+	s.Store.Mu.RLock()
+	defer s.Store.Mu.RUnlock()
+
+	result := make([]models.Leave, 0)
+
+	for _, leave := range s.Store.Leaves {
+		result = append(result, leave)
+	}
+
+	// Sort leaves by ID
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].ID < result[j].ID
+	})
+
+	return result
+}
+
+// GET BY ID - Retrieve Specific Leave
 func (s LeaveService) Get(id int) (models.Leave, error) {
 
 	s.Store.Mu.RLock()
@@ -106,25 +128,6 @@ func (s LeaveService) Get(id int) (models.Leave, error) {
 	}
 
 	return leave, nil
-}
-
-// GET - List All Leaves
-func (s LeaveService) List() []models.Leave {
-
-	s.Store.Mu.RLock()
-	defer s.Store.Mu.RUnlock()
-
-	result := make([]models.Leave, 0)
-
-	for _, leave := range s.Store.Leaves {
-		result = append(result, leave)
-	}
-
-	sort.Slice(result, func(i, j int) bool {
-		return result[i].ID < result[j].ID
-	})
-
-	return result
 }
 
 // PATCH - Update Leave Status

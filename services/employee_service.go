@@ -75,6 +75,7 @@ func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
 
 	// Check duplicate email
 	for _, employee := range s.Store.Employees {
+
 		if strings.EqualFold(
 			strings.TrimSpace(employee.Email),
 			strings.TrimSpace(e.Email),
@@ -93,23 +94,40 @@ func (s EmployeeService) Create(e models.Employee) (models.Employee, error) {
 	return e, nil
 }
 
-// GET - List Employees
-func (s EmployeeService) List() []models.Employee {
+// GET ALL - Retrieve All Employees
+func (s EmployeeService) GetAll() []models.Employee {
 
 	s.Store.Mu.RLock()
 	defer s.Store.Mu.RUnlock()
 
 	result := make([]models.Employee, 0)
 
-	for _, e := range s.Store.Employees {
-		result = append(result, e)
+	for _, employee := range s.Store.Employees {
+		result = append(result, employee)
 	}
 
+	// Sort employees by ID
 	sort.Slice(result, func(i, j int) bool {
 		return result[i].ID < result[j].ID
 	})
 
 	return result
+}
+
+// GET BY ID - Retrieve Specific Employee
+func (s EmployeeService) Get(id int) (models.Employee, error) {
+
+	s.Store.Mu.RLock()
+	defer s.Store.Mu.RUnlock()
+
+	// Find employee using ID
+	employee, exists := s.Store.Employees[id]
+
+	if !exists {
+		return models.Employee{}, ErrEmployeeNotFound
+	}
+
+	return employee, nil
 }
 
 // PATCH - Update Employee

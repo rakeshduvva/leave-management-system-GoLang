@@ -43,8 +43,22 @@ func (h LeaveHandler) Apply(w http.ResponseWriter, r *http.Request) {
 	utils.JSON(w, 201, result)
 }
 
-// Get Specific Leave
-// @Summary Get a specific leave request
+// Get All Leaves
+// @Summary Get all leave requests
+// @Description Retrieve all leave requests
+// @Tags Leaves
+// @Produce json
+// @Success 200 {array} models.Leave
+// @Router /leaves [get]
+func (h LeaveHandler) GetAll(w http.ResponseWriter, r *http.Request) {
+
+	result := h.Service.GetAll()
+
+	utils.JSON(w, 200, result)
+}
+
+// Get Leave By ID
+// @Summary Get leave request by ID
 // @Description Retrieve leave details using leave ID
 // @Tags Leaves
 // @Produce json
@@ -78,20 +92,6 @@ func (h LeaveHandler) Get(w http.ResponseWriter, r *http.Request) {
 	utils.JSON(w, 200, result)
 }
 
-// List All Leaves
-// @Summary Get all leave requests
-// @Description Retrieve all leave requests
-// @Tags Leaves
-// @Produce json
-// @Success 200 {array} models.Leave
-// @Router /leaves [get]
-func (h LeaveHandler) List(w http.ResponseWriter, r *http.Request) {
-
-	result := h.Service.List()
-
-	utils.JSON(w, 200, result)
-}
-
 // Update Leave Status
 // @Summary Approve or reject a leave request
 // @Description Update the status of a pending leave request
@@ -107,7 +107,6 @@ func (h LeaveHandler) List(w http.ResponseWriter, r *http.Request) {
 // @Router /leaves/{id}/status [patch]
 func (h LeaveHandler) UpdateStatus(w http.ResponseWriter, r *http.Request) {
 
-	// Extract leave ID
 	id, err := strconv.Atoi(r.PathValue("id"))
 
 	if err != nil || id <= 0 {
@@ -182,6 +181,5 @@ func (h LeaveHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Return 204 No Content
 	w.WriteHeader(http.StatusNoContent)
 }

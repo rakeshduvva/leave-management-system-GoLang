@@ -28,24 +28,48 @@ func RegisterRoutes(store *storage.Memory) *http.ServeMux {
 		},
 	}
 
-	// POST Requests
+	// ==========================
+	// EMPLOYEE ROUTES
+	// ==========================
+
+	// POST - Create Employee
 	mux.HandleFunc("POST /employees", e.Create)
+
+	// GET ALL - Retrieve All Employees
+	mux.HandleFunc("GET /employees", e.GetAll)
+
+	// GET BY ID - Retrieve Specific Employee
+	mux.HandleFunc("GET /employees/{id}", e.Get)
+
+	// PATCH - Update Employee
+	mux.HandleFunc("PATCH /employees/{id}", e.Update)
+
+	// DELETE - Delete Employee
+	mux.HandleFunc("DELETE /employees/{id}", e.Delete)
+
+	// ==========================
+	// LEAVE ROUTES
+	// ==========================
+
+	// POST - Apply Leave
 	mux.HandleFunc("POST /leaves", l.Apply)
 
-	// GET Requests
-	mux.HandleFunc("GET /employees", e.List)
-	mux.HandleFunc("GET /leaves", l.List)
+	// GET ALL - Retrieve All Leaves
+	mux.HandleFunc("GET /leaves", l.GetAll)
+
+	// GET BY ID - Retrieve Specific Leave
 	mux.HandleFunc("GET /leaves/{id}", l.Get)
 
-	// PATCH Requests
-	mux.HandleFunc("PATCH /employees/{id}", e.Update)
+	// PATCH - Update Leave Status
 	mux.HandleFunc("PATCH /leaves/{id}/status", l.UpdateStatus)
 
-	// DELETE Requests
-	mux.HandleFunc("DELETE /employees/{id}", e.Delete)
+	// DELETE - Delete Leave
 	mux.HandleFunc("DELETE /leaves/{id}", l.Delete)
 
-	// Swagger UI
+	// ==========================
+	// SWAGGER UI
+	// ==========================
+
 	mux.HandleFunc(
 		"GET /swagger/",
 		httpSwagger.Handler(

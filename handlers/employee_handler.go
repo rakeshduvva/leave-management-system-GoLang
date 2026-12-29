@@ -49,16 +49,54 @@ func (h EmployeeHandler) Create(w http.ResponseWriter, r *http.Request) {
 	utils.JSON(w, 201, result)
 }
 
-// List Employees
+// Get All Employees
 // @Summary Get all employees
 // @Description Retrieve all registered employees
 // @Tags Employees
 // @Produce json
 // @Success 200 {array} models.Employee
 // @Router /employees [get]
-func (h EmployeeHandler) List(w http.ResponseWriter, r *http.Request) {
+func (h EmployeeHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 
-	result := h.Service.List()
+	result := h.Service.GetAll()
+
+	utils.JSON(w, 200, result)
+}
+
+// Get Employee By ID
+// @Summary Get employee by ID
+// @Description Retrieve a specific employee using employee ID
+// @Tags Employees
+// @Produce json
+// @Param id path int true "Employee ID"
+// @Success 200 {object} models.Employee
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /employees/{id} [get]
+func (h EmployeeHandler) Get(w http.ResponseWriter, r *http.Request) {
+
+	// Extract employee ID from URL
+	id, err := strconv.Atoi(r.PathValue("id"))
+
+	// Validate employee ID
+	if err != nil || id <= 0 {
+		utils.Error(w, 400, "invalid employee ID")
+		return
+	}
+
+	// Call service
+	result, err := h.Service.Get(id)
+
+	if errors.Is(err, services.ErrEmployeeNotFound) {
+		utils.Error(w, 404, err.Error())
+		return
+	}
+
+	if err != nil {
+		utils.Error(w, 500, "internal server error")
+		return
+	}
 
 	utils.JSON(w, 200, result)
 }
@@ -78,7 +116,6 @@ func (h EmployeeHandler) List(w http.ResponseWriter, r *http.Request) {
 // @Router /employees/{id} [patch]
 func (h EmployeeHandler) Update(w http.ResponseWriter, r *http.Request) {
 
-	// Extract employee ID
 	id, err := strconv.Atoi(r.PathValue("id"))
 
 	if err != nil || id <= 0 {
@@ -153,6 +190,5 @@ func (h EmployeeHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Return 204 No Content
 	w.WriteHeader(http.StatusNoContent)
 }
